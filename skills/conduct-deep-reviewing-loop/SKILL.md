@@ -13,9 +13,11 @@ Multi-agent review loop using isolated clean-slate domain reviewers, topological
 | :--- | :--- | :--- |
 | **Layer 1** | Main Agent | Resolves `<short_title>`, binds `<review_dir>` (`.scratch/deep-review-<short_title>`) and external `<trace_vault>` (`/tmp/deep-review-trace-<short_title>`), initializes `Context.md`, spawns clean-slate Layer 2 Host per round, archives round artifacts to `<trace_vault>/round-<NN>/` after killing Host, manages `!PA` pause gate and rollbacks, and exports chronological trace on completion. |
 | **Layer 2** | Review Host & Critical Gate | Ephemeral single-round orchestrator (`REVIEW-HOST-GUIDE.md`) and gatekeeper (`HOW-TO-GATE.md`). Selects active roster in Round 1, executes 4-tier DAG routing, enforces Tier Batch Gate and Intra-Tier Conflict resolution, runs Cross-Domain Remediation Review (unless `!NCR` disables it), preserves intra-round negotiation artifacts in `<review_dir>/host/trace/`, backfills skipped roles, mutates target DA(s) in-place, and writes `host/State.md` and `host/Analyzation.md`. |
-| **Layer 3** | Domain Reviewers | Ephemeral clean-slate specialist subagents (up to 12 roles across 4 Tiers) executing domain audits per `<Role>-REVIEWER-GUIDE.md`, or summoned as fresh single-turn Cross-Reviewers to validate sibling role remediations. |
+| **Layer 3** | Domain Reviewers | Ephemeral clean-slate specialist subagents (up to 12 roles across 4 Tiers) executing domain audits per `<Role>-REVIEWER-GUIDE.md`, or summoned as fresh single-turn Cross-Reviewers per `CR-Guide.md` + `<Role>-REVIEWER-GUIDE.md` to validate sibling role remediations. |
 
 ## Workflow
+
+> **Reference-Only Fast Path (`!REF`):** If `!REF` (case-insensitive) is present in the invocation prompt, **skip Step 1–3** and execute the `!REF [Role(s)]` action under `## Domain Terms and Tag Commands` directly.
 
 ```mermaid
 flowchart TD
@@ -65,6 +67,9 @@ flowchart TD
        - If `!NC0` or `!NCI` is present, or prompt explicitly specifies intermediate stepping stone / non-operational after epic: declare `Operational Continuity: NON_CONTINUOUS_INTERMEDIATE` with concise technical justification.
        - If `!NC` is present, or prompt/architecture explicitly specifies non-continuous/offline upgrades (e.g. offline refactors, single-instance local/desktop/CLI version upgrades where versions $N$ and $N+1$ do not run side-by-side, or isolated rewrite branches; must be operational after the epic and preserve data via sequential migration scripts when schemas evolve): declare `Operational Continuity: NON_CONTINUOUS_OPERATION` with concise technical justification.
        - Otherwise (live 24/7 continuous services requiring side-by-side $N$ & $N+1$ zero-downtime rollout): declare `Operational Continuity: CONTINUOUS_OPERATION` (default).
+     - `## Change Mode & Baseline`: Record `Baseline Commit: <git rev-parse HEAD>` and `Reviewed Scope: <target paths / source directories>`, and inspect invocation prompt (`!BF`, `!GF`) plus repository/target DA scope to declare `Change Mode`:
+       - If `!GF` is present, or target DA builds a brand-new product in a repo with no existing codebase/product patterns: declare `Change Mode: GREENFIELD` (Guide Defaults apply as blocking standards).
+       - Otherwise (`!BF`, or default whenever an existing product codebase is present on disk — covering refactors, upgrades, new features, or any mix in one DA): declare `Change Mode: BROWNFIELD` (strict precedence: `1. User/PRD Directive > 2. Existing Product Patterns & Initial Intended UXUI > 3. Guide Defaults`; underlying implementation layers may change per plan, while `initial intended UXUI`, defaults, DOM/CSS contracts, cross-cutting binders, and unasked behaviors default to `PRESERVE` unless listed as `INTENTIONALLY_CHANGED`; bug/tech-debt fixes on preserved components are valid only when converging closer to `initial intended UXUI`, never drifting from it; deliverables replacing or deleting legacy code enforce 1-to-1 decommissioning parity with `Replaces: <legacy-file-path(s)>`).
      - `## UX/UI & Accessibility Regime`: Inspect invocation prompt (`!A11Y` / `!WCAG`, `!MOBILE` / `!RESPONSIVE`), target DA scope, and product/platform archetype to declare BOTH `UX/UI Regime` and `Form Factor`:
        - **`UX/UI Regime`**:
          - If `!A11Y` or `!WCAG` is present, or prompt/architecture explicitly targets an ADA/EAA/Section 508/WCAG-mandated product (e.g. Enterprise B2B SaaS, Public-Sector/GovTech, FinTech/Banking, Healthcare, Education, public E-Commerce storefront, or shared UI Component Library / Design System): declare `UX/UI Regime: STRICT_ACCESSIBILITY_COMPLIANCE` with concise technical justification (routes `UXUI` to `UX-STRICT-ACCESSIBILITY-WCAG.md`).
@@ -72,10 +77,10 @@ flowchart TD
        - **`Form Factor`**:
          - If `!MOBILE` or `!RESPONSIVE` is present, or codebase/DA targets mobile/tablet/multi-screen web browsers or PWAs: declare `Form Factor: CROSS_DEVICE_RESPONSIVE` with concise technical justification (routes `UXUI` to `UX-MOBILE-RESPONSIVE-PERFORMANCE.md`).
          - Otherwise (Electron, Tauri, native desktop GUI, or desktop-only web tools/launchers/IDEs with fine pointer mouse/trackpad and bounded window dimensions): declare `Form Factor: DESKTOP_ONLY` (default for desktop apps; routes `UXUI` exclusively to `UX-DESKTOP-LAYOUT-PERFORMANCE.md`).
-     - `## Cross-Domain Remediation Review`: Inspect invocation prompt for `!NCR` (case-insensitive):
-       - If `!NCR` is present: declare `Cross-Review: DISABLED` (Host skips Step 4B Cross-Domain Remediation Review).
-       - Otherwise: declare `Cross-Review: ENABLED` (default).
-     - `## Active Modifiers` (e.g. `!PA`, `!SP<N>`, `!NC`, `!NCR`, `!A11Y`, `!MOBILE`), codebase rules (`AGENTS.md`), task domain skills, user criteria, and static `SP` threshold.
+     - `## Cross-Domain Remediation Review`: Inspect invocation prompt for `!NCR` and `!CRC<N>` (case-insensitive):
+       - If `!NCR` or `!CRC0` is present (`!NCR` takes precedence): declare `Cross-Review: DISABLED` (Host skips Step 4B Cross-Domain Remediation Review).
+       - Otherwise: declare `Cross-Review: ENABLED` (default), plus `Cross-Review Wave Cap: <N>` if `!CRC<N>` (`N >= 1`) is specified, or `Cross-Review Wave Cap: UNLIMITED` (default).
+     - `## Active Modifiers` (e.g. `!PA`, `!SP<N>`, `!NC`, `!BF`, `!GF`, `!NCR`, `!CRC<N>`, `!A11Y`, `!MOBILE`), codebase rules (`AGENTS.md`), task domain skills, user criteria, and static `SP` threshold.
    - Copy `<repo-root>/<review_dir>/Context.md` to `/tmp/deep-review-trace-<short_title>/00-initial-context/Context.md`.
 
 ### Step 2: Spawn Review Host & Critical Gate (Layer 2)
@@ -88,7 +93,7 @@ If `review_host` is not registered in the active session, call `define_subagent`
 - `system_prompt`: Reference `REVIEW-HOST-GUIDE.md` and `HOW-TO-GATE.md`.
 
 #### 2B. Invoke Review Host
-Call `invoke_subagent` with `TypeName: "review_host"`, `Role: "Review Host & Critical Gate"`, and exact `Prompt`:
+Call `invoke_subagent` with `TypeName: "review_host"`, `Role: "Review Host & Critical Gate (Round <N>)"` (ONLY when subagent `Role` metadata is UI-only and NOT injected into the subagent's context; otherwise use `"Review Host & Critical Gate"` to keep round numbers hidden from Layer 2/3), and exact `Prompt`:
 - **Round 1**:
   `You are Review Host & Critical Gate. Review Workspace: <review_dir>. Target DA(s): <da_path(s)>. System Rules: AGENTS.md. Execution Protocol: REVIEW-HOST-GUIDE.md. Gating Standards: HOW-TO-GATE.md. Context: <review_dir>/Context.md. FIRST read the listed files, then execute review round per guides. If your context is compacted during execution: Upon receiving resuming command, check your progress by checking subagents, reports and host files and resume if unfinished, conclude and report if finished. DO NOT create a new round. Re-read REVIEW-HOST-GUIDE.md and HOW-TO-GATE.md.`
 - **Round N+1**:
@@ -121,7 +126,7 @@ Immediately upon receiving completion from `review_host` for Round $N$:
 | :--- | :--- |
 | `ROUND_REVISION_NEEDED` | • If Host updated `Context.md` for WBS restructuring, re-read `<review_dir>/Context.md` to bind active DA paths.<br>• **If `!PA` / `!WA` active**: If remaining continuous budget $B > 0$, delete working tree `.bak.md` files, decrement $B \leftarrow B - 1$, log auto-advance in `Chain of Actions.md`, and immediately spawn a fresh Layer 2 Host for Round $N+1$ per Step 2B without halting. If $B = 0$ (budget exhausted or default), retain `<da_stem>.bak.md` backups on disk, output quota pause message, halt turn, and await `"C"`, `"<N>C"`, or rollback (see **Pause Gate Protocol**).<br>• **If no pause tag**: Immediately spawn a fresh Layer 2 Host for Round $N+1$ per Step 2B. |
 | `ROUND_PASS` | Immediately spawn a fresh Layer 2 Host for the next Full Sweep round on the unchanged DA per Step 2B. |
-| `FINAL_PASS` | Copy verified target DA(s) to `/tmp/deep-review-trace-<short_title>/final-verified-da/`. Purge `<repo-root>/<review_dir>/*`. Present verified DA(s) and report trace vault path `/tmp/deep-review-trace-<short_title>/` to user. |
+| `FINAL_PASS` | Stamp `Review Status: REVIEWED`, `Reviewed-At-Commit: <Baseline Commit SHA>`, and `Change Mode: <BROWNFIELD \| GREENFIELD>` (from `Context.md`) into the metadata header of the primary target DA (e.g. `PRD.md` or standalone plan), copy verified target DA(s) to `/tmp/deep-review-trace-<short_title>/final-verified-da/`, purge `<repo-root>/<review_dir>/*`, and present verified DA(s) plus trace vault path `/tmp/deep-review-trace-<short_title>/` to user. |
 | `PLAN_INFEASIBLE` | Purge `<repo-root>/<review_dir>/*`. Present `Technical Impasse Analysis` and `Alternative Architectural Paths` from archived `Analyzation.md` along with trace vault path `/tmp/deep-review-trace-<short_title>/`, and halt loop. |
 | `ABORTED_MUTATION_FAILURE` | Purge `<repo-root>/<review_dir>/*`. Report filesystem failure details from archived `Analyzation.md` along with trace vault path `/tmp/deep-review-trace-<short_title>/`, and halt loop. |
 
@@ -148,7 +153,7 @@ When `ROUND_REVISION_NEEDED` occurs under `!PA` / `!WA`:
   1. Remove `!PA` / `!WA` from `## Active Modifiers` in `<review_dir>/Context.md`.
   2. Clean up all `.bak.md` files (same as receiving `"C"`) and autonomously drive subsequent rounds via Step 2B.
 
-## Modifiers
+## Domain Terms and Tag Commands
 
 | Command | Action |
 | :--- | :--- |
@@ -156,7 +161,15 @@ When `ROUND_REVISION_NEEDED` occurs under `!PA` / `!WA`:
 | `!PA` / `!WA` / `!PA<N>` | Pre-review pause gate: retains `<da_stem>.bak.md` on `ROUND_REVISION_NEEDED` and halts turn awaiting `"C"`, `"<N>C"` (executes $N$ rounds continuously before the next quota check pause), or rollback. If `!PA<N>` is specified at invocation (e.g. `!PA5`), initializes the continuous execution budget to $N$ rounds before pausing. |
 | `!NC` | Set operational continuity to `NON_CONTINUOUS_OPERATION` (offline upgrades/refactors, local/desktop apps, isolated rewrite branches; must be operational after the epic and migrate existing data via sequential migration scripts without 24/7 dual-write shims). Default is `CONTINUOUS_OPERATION`. |
 | `!NC0` / `!NCI` | Set operational continuity to `NON_CONTINUOUS_INTERMEDIATE` (intermediate stepping stone / scaffolding; does not need to operate during OR after this epic). |
+| `!BF` / `!GF` | Set `Change Mode` to `BROWNFIELD` (default whenever an existing product codebase exists: enforces Product-First Precedence, Convergence-Only fixes, `PRESERVE` baseline unless `INTENTIONALLY_CHANGED`, and 1-to-1 decommissioning parity on replaced/`[DELETE]` code) or `GREENFIELD` (auto-selected by Layer 1 only when building a brand-new product with no existing codebase patterns; enables full Guide Defaults). |
 | `!A11Y` / `!WCAG` | Set UX/UI regime to `STRICT_ACCESSIBILITY_COMPLIANCE` (loads `UX-STRICT-ACCESSIBILITY-WCAG.md`). Default is `PRAGMATIC_PRODUCT_UX` (`UX-PRAGMATIC-INTERACTION-DX.md`). |
 | `!MOBILE` / `!RESPONSIVE` | Set UX/UI form factor to `CROSS_DEVICE_RESPONSIVE` (loads `UX-MOBILE-RESPONSIVE-PERFORMANCE.md`). Default for desktop/Electron/Tauri apps is `DESKTOP_ONLY` (`UX-DESKTOP-LAYOUT-PERFORMANCE.md`). |
 | `!NCR` | Disable Step 4B Cross-Domain Remediation Review (`Cross-Review: DISABLED` in `Context.md`). Default is enabled. |
+| `!CRC<N>` | Cap Step 4B Cross-Domain Remediation Review waves per role at positive integer `N` (`N >= 1`; `!CRC0` aliases `!NCR`; Default: `UNLIMITED`). When Wave `N` still has `CROSS-GATED` items, `AuthorRole` executes one final incorporation turn without spawning Wave `N+1`, deferring re-verification to the next Primary DAG round. |
 | `!FPA` | Instantly kill running subagents and pause execution. |
+
+- **`!REF [Role(s)]` (Reference-Only Query)**: Consult matching reviewer guides and domain subdocuments in `<skill_dir>` as a direct knowledge reference without starting a review loop (Default: `auto-select matching roles`; Timing: `Start-time`).
+  - **Agent Action**:
+    1. Skip Step 1–3 completely (do NOT create `<review_dir>`, `<trace_vault>`, `Context.md`, or spawn `review_host` / Layer 3 subagents).
+    2. Read `<skill_dir>/REF-ROUTER.md` to select ONLY the matching `<Role>-REVIEWER-GUIDE.md` files and regime/archetype-matching subdocuments (filtered by optional `[Role(s)]` if provided, otherwise auto-matched to the user's question and codebase; never load non-matching subdocs).
+    3. Read those selected files via your native file-reading tool and answer the user's prompt directly, grounding recommendations in those standards and live codebase evidence.
