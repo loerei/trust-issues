@@ -1,24 +1,44 @@
 {
-  "name": "conduct-reviewing-loop",
-  "version": "2.0.3",
-  "description": "Multi-agent review loops that force AI agents to stop grading their own homework.",
+  "name": "trust-issues",
+  "version": "3.0.0",
+  "description": "A spec, review, and implementation pipeline built on the assumption that your coding agent is lying about finishing the task.",
   "author": {
     "name": "loerei",
     "url": "https://github.com/loerei"
   },
-  "homepage": "https://github.com/loerei/conduct-reviewing-loop",
-  "repository": "https://github.com/loerei/conduct-reviewing-loop",
+  "homepage": "https://github.com/loerei/trust-issues",
+  "repository": "https://github.com/loerei/trust-issues",
   "license": "MIT",
   "skills": [
     {
+      "name": "prd-and-tickets",
+      "path": "skills/prd-and-tickets/SKILL.md",
+      "description": "Break specs into local PRDs and dependency-ordered tickets with !SPL (split oversized PRDs) and !REC (reconcile against codebase)."
+    },
+    {
       "name": "conduct-reviewing-loop",
       "path": "skills/conduct-reviewing-loop/SKILL.md",
-      "description": "Fast single-reviewer audit loop for implementation plans (Mode A) and code diffs (Mode B)."
+      "description": "Fast single-reviewer audit loop for implementation plans and PRDs (Mode A) and code diffs (Mode B)."
     },
     {
       "name": "conduct-deep-reviewing-loop",
       "path": "skills/conduct-deep-reviewing-loop/SKILL.md",
-      "description": "Multi-agent deep reviewing loop with 12 specialist roles across 4 Tiers, topological DAG routing, anti-anchoring air-gap, external trace vault archival, and default Cross-Domain Remediation Review (!NCR to disable)."
+      "description": "Multi-agent deep reviewing loop with 12 specialist roles across 4 Tiers, topological DAG routing, anti-anchoring air-gap, external trace vault archival, and Cross-Domain Remediation Review (!NCR to disable, !CRC<N> to cap cycles)."
+    },
+    {
+      "name": "gitpublish-prd-and-tickets",
+      "path": "skills/gitpublish-prd-and-tickets/SKILL.md",
+      "description": "Publish or sync local PRDs and dependency-ordered tickets to GitHub Issues with epic tracking."
+    },
+    {
+      "name": "implement",
+      "path": "skills/implement/SKILL.md",
+      "description": "Execute an approved ticket, implementation plan, or spec with strict acceptance criteria, TDD, and atomic commits."
+    },
+    {
+      "name": "implement-with-subagents",
+      "path": "skills/implement-with-subagents/SKILL.md",
+      "description": "Dispatch tickets, PRD tasks, or plan steps sequentially to fresh subagents with clean-context handoff."
     }
   ]
 }

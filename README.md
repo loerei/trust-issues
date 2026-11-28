@@ -1,104 +1,80 @@
-<h1 align="center">Conduct Reviewing Loop</h1>
+<h1 align="center">Trust Issues</h1>
 
 <p align="center">
-  <em>Force your AI coding assistant to stop grading its own homework.</em>
+  <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/Skills-6-success.svg" alt="Skills: 6" />
+  <img src="https://img.shields.io/badge/Claude%20Code-Plugin-8A2BE2.svg" alt="Claude Code Plugin" />
+  <img src="https://img.shields.io/badge/Agent%20Skills-Open%20Standard-orange.svg" alt="Open Standard" />
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT License">
-  <img src="https://img.shields.io/badge/works%20with-Claude%20%7C%20Gemini%20%7C%20Codex%20%7C%20Cursor-111111?style=flat-square" alt="Works with all agents">
-  <img src="https://img.shields.io/badge/self--grading-0%25-111111?style=flat-square" alt="0% Self-Grading">
-  <img src="https://img.shields.io/badge/sycophancy-0%25-111111?style=flat-square" alt="0% Sycophancy">
-</p>
+A spec, review, and implementation pipeline built on the assumption that your coding agent is lying about finishing the task.
 
 ---
 
 ## The Premise
 
-AI coding agents love to grade their own homework. If you ask the same agent "are you sure this works?", it will scan what it just wrote, say "looks solid", and ship bugs into your codebase.
+Agents love declaring victory. They skip edge cases in specs, grade their own implementation plans, bundle half-tested changes into one commit, and claim all acceptance criteria pass without running them.
 
-The fix is simple: **every reviewer treats the draft as if seeing it for the first time.**
+**Trust Issues** wraps the full spec-to-code lifecycle in six composable skills that force separation of duties:
 
-Reviewers get zero chat history, zero memory of previous rounds, and zero host opinions. They evaluate the document with fresh eyes, require concrete proof for every claim (test runs, terminal outputs, code traces), and reject broken logic without hesitation.
-
-This repo contains skills that handle both ends of the engineering loop: plan audits before writing code, and real git diff audits after.
+1. **Break specs into scoped, dependency-ordered tickets** (`prd-and-tickets`) before writing code, with `!SPL` to split oversized PRDs so review loops do not choke on context bloat.
+2. **Audit plans and PRDs with isolated reviewers** (`conduct-reviewing-loop` or `conduct-deep-reviewing-loop`) that never see the author's framing and only pass when zero blockers remain.
+3. **Optionally sync to GitHub Issues** (`gitpublish-prd-and-tickets`) once the spec survives review.
+4. **Implement one deliverable at a time** (`implement` or `implement-with-subagents`) against explicit acceptance criteria, then audit the resulting code diff (`conduct-reviewing-loop` Mode B).
 
 ---
 
-## How It Works: The Workflow
-
-You do not need to overthink which tool to use. The workflow is a simple pipeline with a fork at the planning stage:
+## How It Works
 
 ```mermaid
-flowchart TD
-    Idea["Feature / Bugfix Request"] --> Plan["Draft Implementation Plan"]
-    Plan --> Decision{"Scope & Risk?"}
-    
-    Decision -->|"Normal feature / Localized fix"| ModeA["/conduct-reviewing-loop (Mode A)"]
-    Decision -->|"High-stakes / Schema DB / Core architecture"| Deep["/conduct-deep-reviewing-loop<br/>(Cross-Review enabled by default; add !NCR to disable)"]
-    
-    ModeA --> Implement["Execute Code & Run Tests"]
-    Deep --> Implement
-    
-    Implement --> ModeB["/conduct-reviewing-loop (Mode B)"]
-    ModeB --> Done["Verified & Ready to Merge"]
+flowchart LR
+    Spec["Spec / Idea"] --> PRD["/prd-and-tickets<br/>(!SPL to split, !REC to sync)"]
+    PRD -->|"Fast audit"| RL_A["/conduct-reviewing-loop<br/>(Mode A: Plan/PRD)"]
+    PRD -->|"Multi-role DAG audit"| DRL["/conduct-deep-reviewing-loop<br/>(12 Roles + Cross-Review)"]
+    RL_A -->|"FINAL_PASS"| Gate{"Track on GitHub?"}
+    DRL -->|"FINAL_PASS"| Gate
+    Gate -->|"Yes"| Pub["/gitpublish-prd-and-tickets"] --> Exec
+    Gate -->|"No (local)"| Exec
+    Exec["/implement or<br/>/implement-with-subagents"] --> RL_B["/conduct-reviewing-loop<br/>(Mode B: Code Diff)"]
+    RL_B -->|"FINAL_PASS"| Done["Verified Merge"]
 ```
 
 ---
 
 ## When to Use Which
 
-### 1. The Plan Stage (Before writing code)
-
-- **Use `/conduct-reviewing-loop` (Mode A)**:
-  - Best for: Normal features, UI adjustments, bug fixes, or localized module refactors.
-  - What it does: Runs an iterative blind review loop. Fresh subagents stress-test the draft sequentially from scratch until it achieves clean, consecutive PASSes.
-
-- **Use `/conduct-deep-reviewing-loop`**:
-  - Best for: High-stakes architectural changes, database schema migrations, distributed state, concurrency, or core engine rewrites.
-  - What it does: Spins up a multi-agent hierarchy of 12 blinded domain specialists across 4 topological DAG tiers with external trace vault archival (`!PA<N>` / `<N>C` continuous budgets) and Cross-Domain Remediation Review enabled by default, where touched sibling specialists cross-audit remediation drafts before fixes touch the plan.
-  - Tradeoff & opt-out: Cross-Review adds ~1.75x tokens per single round, but often cuts total round count and prevents fragmented diffs on complex specs. Pass `!NCR` to disable Cross-Review for simpler or budget-sensitive deep runs.
-
-### 2. The Implementation Stage (After writing code)
-
-- **Use `/conduct-reviewing-loop` (Mode B)**:
-  - Best for: Verifying actual modified files before commit or PR.
-  - What it does: Audits the generated `.diff` artifact and test results directly against the approved plan to ensure 100% plan coverage, zero regressions, and full spec compliance.
+| Skill | Role in Pipeline | Key Flags / Modes |
+| :--- | :--- | :--- |
+| **`prd-and-tickets`** | Turns specs into local `PRD.md` + `tickets/*.md`. | `!SPL` splits oversized PRDs into smaller epics; `!REC` reconciles tickets against live code. |
+| **`conduct-reviewing-loop`** | Fast single-reviewer audit loop. | **Mode A** audits draft plans/PRDs; **Mode B** audits code diffs against specs. |
+| **`conduct-deep-reviewing-loop`** | High-stakes multi-agent DAG audit (up to 12 specialist roles across 4 Tiers). | Runs Cross-Domain Remediation Review by default (`!NCR` to disable, `!CRC<N>` to cap cycles). |
+| **`gitpublish-prd-and-tickets`** | Publishes and syncs local `PRD.md` and tickets to GitHub Issues. | Creates parent epic + dependency-linked issues. |
+| **`implement`** | Single-session execution of a ticket, plan, or spec. | Enforces pre-flight review gates, TDD per deliverable, and atomic commits. |
+| **`implement-with-subagents`** | Sequential subagent orchestrator for multi-ticket epics or multi-step plans. | Dispatches each unit to a fresh subagent so context rot never accumulates across tickets. |
 
 ---
 
-
 ## Install
 
-### Claude Code Plugin (Recommended)
+### Claude Code
 
-```bash
-/plugin marketplace add loerei/conduct-reviewing-loop
-```
-```bash
-/plugin install conduct-reviewing-loop@conduct-reviewing-loop
+```text
+/plugin marketplace add loerei/trust-issues
+/plugin install trust-issues@trust-issues
 ```
 
-### Direct Git Clone (By Platform)
+### Universal (Antigravity, Cursor, Codex, OpenCode, etc.)
+
+Clone the skills you need directly into your global skills directory (or `.agents/skills/`):
 
 ```bash
-# For Gemini / Google Antigravity
-git clone https://github.com/loerei/conduct-reviewing-loop.git ~/.gemini/config/skills/conduct-reviewing-loop
-
-# For Claude Code (Global)
-git clone https://github.com/loerei/conduct-reviewing-loop.git ~/.claude/skills/conduct-reviewing-loop
-
-# For Cursor
-git clone https://github.com/loerei/conduct-reviewing-loop.git ~/.cursor/skills/conduct-reviewing-loop
-
-# For Codex / OpenAI
-git clone https://github.com/loerei/conduct-reviewing-loop.git ~/.codex/skills/conduct-reviewing-loop
-
-# For Current Project Workspace (Universal Agent Standard)
-git clone https://github.com/loerei/conduct-reviewing-loop.git .agents/skills/conduct-reviewing-loop
+git clone --depth 1 https://github.com/loerei/trust-issues.git /tmp/trust-issues && \
+  cp -r /tmp/trust-issues/skills/* ~/.agents/skills/ && \
+  rm -rf /tmp/trust-issues
 ```
 
-Or sync across all workspaces via [`myskills`](https://github.com/loerei/myskills):
+Or if you manage skills via `myskills` CLI:
+
 ```bash
 agents distribute
 ```
@@ -107,4 +83,6 @@ agents distribute
 
 ## License
 
-MIT (c) [loerei](https://github.com/loerei)
+MIT
+
+If this saved you from a confident hallucination, feel free to star the repo.
