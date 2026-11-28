@@ -1,36 +1,33 @@
 <h1 align="center">Trust Issues</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" />
-  <img src="https://img.shields.io/badge/Skills-6-success.svg" alt="Skills: 6" />
-  <img src="https://img.shields.io/badge/Claude%20Code-Plugin-8A2BE2.svg" alt="Claude Code Plugin" />
-  <img src="https://img.shields.io/badge/Agent%20Skills-Open%20Standard-orange.svg" alt="Open Standard" />
+  <img src="https://img.shields.io/badge/Self--Grading-0%25-dc2626?style=flat-square&labelColor=111827" alt="Self-Grading: 0%" />
+  <img src="https://img.shields.io/badge/Trust-0%25-dc2626?style=flat-square&labelColor=111827" alt="Trust: 0%" />
+  <img src="https://img.shields.io/badge/License-MIT-374151?style=flat-square&labelColor=111827" alt="License: MIT" />
 </p>
 
 A spec, review, and implementation pipeline built on the assumption that your coding agent is lying about finishing the task.
 
 ---
 
-## The Premise
+## Why This Exists
 
-Agents love declaring victory. They skip edge cases in specs, grade their own implementation plans, bundle half-tested changes into one commit, and claim all acceptance criteria pass without running them.
+Left unsupervised, coding agents follow predictable shortcuts:
 
-**Trust Issues** wraps the full spec-to-code lifecycle in six composable skills that force separation of duties:
-
-1. **Break specs into scoped, dependency-ordered tickets** (`prd-and-tickets`) before writing code, with `!SPL` to split oversized PRDs so review loops do not choke on context bloat.
-2. **Audit plans and PRDs with isolated reviewers** (`conduct-reviewing-loop` or `conduct-deep-reviewing-loop`) that never see the author's framing and only pass when zero blockers remain.
-3. **Optionally sync to GitHub Issues** (`gitpublish-prd-and-tickets`) once the spec survives review.
-4. **Implement one deliverable at a time** (`implement` or `implement-with-subagents`) against explicit acceptance criteria, then audit the resulting code diff (`conduct-reviewing-loop` Mode B).
+- **They grade their own homework.** If the author reviews its own plan, it approves its own blind spots. `conduct-reviewing-loop` and `conduct-deep-reviewing-loop` strip author framing and force isolated reviewers to audit from scratch until zero blockers remain.
+- **They choke on giant specs.** One monolithic PRD turns both planning and review into guesswork. `prd-and-tickets` slices specs into dependency-ordered tickets, with `!SPL` to split oversized PRDs before review loops stall.
+- **They rot across multi-ticket sessions.** Running five tickets in one context window leaks stale assumptions into ticket four. `implement-with-subagents` dispatches each ticket to a fresh subagent with zero carried baggage.
+- **They declare victory early.** `implement` locks work to explicit acceptance criteria, TDD per deliverable, and atomic commits, then `conduct-reviewing-loop` (Mode B) audits the actual diff.
 
 ---
 
-## How It Works
+## The Pipeline
 
 ```mermaid
 flowchart LR
     Spec["Spec / Idea"] --> PRD["/prd-and-tickets<br/>(!SPL to split, !REC to sync)"]
     PRD -->|"Fast audit"| RL_A["/conduct-reviewing-loop<br/>(Mode A: Plan/PRD)"]
-    PRD -->|"Multi-role DAG audit"| DRL["/conduct-deep-reviewing-loop<br/>(12 Roles + Cross-Review)"]
+    PRD -->|"12-role DAG audit"| DRL["/conduct-deep-reviewing-loop<br/>(DAG + Cross-Review)"]
     RL_A -->|"FINAL_PASS"| Gate{"Track on GitHub?"}
     DRL -->|"FINAL_PASS"| Gate
     Gate -->|"Yes"| Pub["/gitpublish-prd-and-tickets"] --> Exec
@@ -41,16 +38,16 @@ flowchart LR
 
 ---
 
-## When to Use Which
+## The Skills
 
-| Skill | Role in Pipeline | Key Flags / Modes |
+| Skill | Job | Notes |
 | :--- | :--- | :--- |
-| **`prd-and-tickets`** | Turns specs into local `PRD.md` + `tickets/*.md`. | `!SPL` splits oversized PRDs into smaller epics; `!REC` reconciles tickets against live code. |
-| **`conduct-reviewing-loop`** | Fast single-reviewer audit loop. | **Mode A** audits draft plans/PRDs; **Mode B** audits code diffs against specs. |
-| **`conduct-deep-reviewing-loop`** | High-stakes multi-agent DAG audit (up to 12 specialist roles across 4 Tiers). | Runs Cross-Domain Remediation Review by default (`!NCR` to disable, `!CRC<N>` to cap cycles). |
-| **`gitpublish-prd-and-tickets`** | Publishes and syncs local `PRD.md` and tickets to GitHub Issues. | Creates parent epic + dependency-linked issues. |
-| **`implement`** | Single-session execution of a ticket, plan, or spec. | Enforces pre-flight review gates, TDD per deliverable, and atomic commits. |
-| **`implement-with-subagents`** | Sequential subagent orchestrator for multi-ticket epics or multi-step plans. | Dispatches each unit to a fresh subagent so context rot never accumulates across tickets. |
+| **`prd-and-tickets`** | Local `PRD.md` + `tickets/*.md` | `!SPL` splits oversized PRDs; `!REC` reconciles against live code |
+| **`conduct-reviewing-loop`** | Single-reviewer audit loop | Mode A for plans/PRDs, Mode B for code diffs |
+| **`conduct-deep-reviewing-loop`** | Multi-agent DAG audit (up to 12 roles) | Runs Cross-Domain Remediation Review by default (`!NCR` to disable, `!CRC<N>` to cap cycles) |
+| **`gitpublish-prd-and-tickets`** | GitHub Issues sync | Publishes parent epic and dependency-linked issues |
+| **`implement`** | Single-session execution | Pre-flight review gate, TDD per deliverable, atomic commits |
+| **`implement-with-subagents`** | Sequential subagent orchestrator | Fresh subagent per ticket or plan step |
 
 ---
 
@@ -65,15 +62,13 @@ flowchart LR
 
 ### Universal (Antigravity, Cursor, Codex, OpenCode, etc.)
 
-Clone the skills you need directly into your global skills directory (or `.agents/skills/`):
-
 ```bash
 git clone --depth 1 https://github.com/loerei/trust-issues.git /tmp/trust-issues && \
   cp -r /tmp/trust-issues/skills/* ~/.agents/skills/ && \
   rm -rf /tmp/trust-issues
 ```
 
-Or if you manage skills via `myskills` CLI:
+Or via `myskills` CLI:
 
 ```bash
 agents distribute
@@ -85,4 +80,4 @@ agents distribute
 
 MIT
 
-If this saved you from a confident hallucination, feel free to star the repo.
+If this caught your agent faking a pass, feel free to star the repo.
