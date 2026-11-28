@@ -77,6 +77,33 @@ agents distribute
 
 ---
 
+## Platform Compatibility
+
+`conduct-deep-reviewing-loop` is natively built for **Antigravity** and binds directly to its subagent and messaging primitives (`define_subagent`, `invoke_subagent`, `send_message`, `manage_subagents`) so the protocol stays deterministic.
+
+If you are running Claude Code, OpenAI Codex, or another agent harness with nested/stateful subagents, paste the prompt below into your agent after installing to rewrite the local skill files for your platform's native tools:
+
+<details>
+<summary>Prompt: Adapt <code>conduct-deep-reviewing-loop</code> to your platform</summary>
+
+```text
+Inspect the installed `conduct-deep-reviewing-loop` skill directory (specifically `SKILL.md`, `REVIEW-HOST-GUIDE.md`, `CR-Guide.md`, and `*-REVIEWER-GUIDE.md`).
+
+It was authored natively for Antigravity and references Antigravity-specific subagent primitives (`define_subagent`, `invoke_subagent`, `send_message`, `manage_subagents`) and timer/wakeup mechanics.
+
+Rewrite ONLY those tool/runtime bindings in my local copy so they map cleanly to your platform's native subagent, nested-agent, inter-agent messaging, and termination/lifecycle equivalents.
+
+Do NOT weaken or remove any of these invariants while adapting:
+1. Anti-anchoring air-gap (Layer 2 Host and Layer 3 Reviewers must not receive author framing, round numbers, or prior conclusions).
+2. Topological DAG tier execution and `Gated` remediation rounds.
+3. Ephemeral Cross-Review (`CR-Guide.md`) with clean-slate cross-reviewers and immediate teardown after completion.
+4. External trace vault archival and `State.md` / `Analyzation.md` gate outputs.
+```
+
+</details>
+
+---
+
 ## License
 
 MIT
