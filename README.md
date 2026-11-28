@@ -79,7 +79,11 @@ agents distribute
 
 ## Platform Compatibility
 
-`conduct-deep-reviewing-loop` is natively built for **Antigravity** and binds directly to its subagent and messaging primitives (`define_subagent`, `invoke_subagent`, `send_message`, `manage_subagents`) so the protocol stays deterministic.
+`conduct-deep-reviewing-loop` and `implement-with-subagents` are natively built for **Antigravity** and bind to its subagent, messaging, and session-telemetry primitives (`define_subagent`, `invoke_subagent`, `send_message`, `manage_subagents`, and `chronicle:get_session_benchmarks`) so the protocol stays deterministic.
+
+- **Optional MCPs:**
+  - `patchitright` (cross-platform, recommended): stricter file-editing MCP with guarded line ranges, exact occurrence assertions, and atomic multi-file patches.
+  - `chronicle` (Antigravity): lets `implement-with-subagents` verify subagent context headroom before reusing a session; on runtimes without `chronicle`, it falls back to spawning a fresh subagent per work unit.
 
 If you are running Claude Code, OpenAI Codex, or another agent harness with nested/stateful subagents, paste the prompt below into your agent after installing to rewrite the local skill files for your platform's native tools:
 
