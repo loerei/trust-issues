@@ -3,6 +3,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Self--Grading-0%25-dc2626?style=flat-square&labelColor=111827" alt="Self-Grading: 0%" />
   <img src="https://img.shields.io/badge/Trust-0%25-dc2626?style=flat-square&labelColor=111827" alt="Trust: 0%" />
+  <img src="https://img.shields.io/badge/Burns%20Your%20Wallet-Yes-16a34a?style=flat-square&labelColor=111827" alt="Burns Your Wallet: Yes" />
   <img src="https://img.shields.io/badge/License-MIT-374151?style=flat-square&labelColor=111827" alt="License: MIT" />
 </p>
 
