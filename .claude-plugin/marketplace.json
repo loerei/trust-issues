@@ -1,0 +1,27 @@
+{
+  "name": "trust-issues",
+  "owner": {
+    "name": "loerei",
+    "url": "https://github.com/loerei"
+  },
+  "metadata": {
+    "description": "A spec, review, and implementation pipeline built on the assumption that your coding agent is lying about finishing the task.",
+    "version": "3.0.0"
+  },
+  "plugins": [
+    {
+      "name": "trust-issues",
+      "source": "./",
+      "description": "A spec, review, and implementation pipeline built on the assumption that your coding agent is lying about finishing the task.",
+      "version": "3.0.0",
+      "author": {
+        "name": "loerei",
+        "url": "https://github.com/loerei"
+      },
+      "homepage": "https://github.com/loerei/trust-issues",
+      "repository": "https://github.com/loerei/trust-issues",
+      "license": "MIT",
+      "category": "productivity"
+    }
+  ]
+}
