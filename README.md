@@ -18,7 +18,7 @@ Left unsupervised, coding agents follow predictable shortcuts:
 - **They grade their own homework.** If the author reviews its own plan, it approves its own blind spots. `conduct-reviewing-loop` and `conduct-deep-reviewing-loop` strip author framing and force isolated reviewers to audit from scratch until zero blockers remain.
 - **They choke on giant specs.** One monolithic PRD turns both planning and review into guesswork. `prd-and-tickets` slices specs into dependency-ordered tickets, with `!SPL` to split oversized PRDs before review loops stall.
 - **They rot across multi-ticket sessions.** Running five tickets in one context window leaks stale assumptions into ticket four. `implement-with-subagents` dispatches each ticket to a fresh subagent with zero carried baggage.
-- **They declare victory early.** `implement` locks work to explicit acceptance criteria, TDD per deliverable, and atomic commits, then `conduct-reviewing-loop` (Mode B) audits the actual diff.
+- **They declare victory early.** `implement` locks work to explicit acceptance criteria, TDD per deliverable, and atomic commits, then `conduct-code-validation` audits the actual diff against the approved spec.
 
 ---
 
@@ -26,15 +26,16 @@ Left unsupervised, coding agents follow predictable shortcuts:
 
 ```mermaid
 flowchart LR
-    Spec["Spec / Idea"] --> PRD["/prd-and-tickets<br/>(!SPL to split, !REC to sync)"]
-    PRD -->|"Fast audit"| RL_A["/conduct-reviewing-loop<br/>(Mode A: Plan/PRD)"]
+    Spec["Spec / Idea"] --> ZO["/zoom-out<br/>(Optional, !PAR panel)"]
+    ZO --> PRD["/prd-and-tickets<br/>(!SPL to split, !REC to sync)"]
+    PRD -->|"Fast audit"| RL["/conduct-reviewing-loop<br/>(Draft plans / PRDs)"]
     PRD -->|"12-role DAG audit"| DRL["/conduct-deep-reviewing-loop<br/>(DAG + Cross-Review)"]
-    RL_A -->|"FINAL_PASS"| Gate{"Track on GitHub?"}
+    RL -->|"PASS"| Gate{"Track on GitHub?"}
     DRL -->|"FINAL_PASS"| Gate
     Gate -->|"Yes"| Pub["/gitpublish-prd-and-tickets"] --> Exec
     Gate -->|"No (local)"| Exec
-    Exec["/implement or<br/>/implement-with-subagents"] --> RL_B["/conduct-reviewing-loop<br/>(Mode B: Code Diff)"]
-    RL_B -->|"FINAL_PASS"| Done["Verified Merge"]
+    Exec["/implement or<br/>/implement-with-subagents"] --> CV["/conduct-code-validation<br/>(Code Diff vs Spec)"]
+    CV -->|"PASS"| Done["Verified Merge"]
 ```
 
 ---
@@ -43,12 +44,14 @@ flowchart LR
 
 | Skill | Job | Notes |
 | :--- | :--- | :--- |
+| **`zoom-out`** | Read-only problem framing check | Challenges problem framing and direction before committing to a spec (`!PAR` runs a parallel panel) |
 | **`prd-and-tickets`** | Local `PRD.md` + `tickets/*.md` | `!SPL` splits oversized PRDs; `!REC` reconciles against live code |
-| **`conduct-reviewing-loop`** | Single-reviewer audit loop | Mode A for plans/PRDs, Mode B for code diffs |
+| **`conduct-reviewing-loop`** | Single-reviewer draft audit loop | Plans, PRDs, RFCs, and specs before coding; archives rounds to an external trace vault |
 | **`conduct-deep-reviewing-loop`** | Multi-agent DAG audit (up to 12 roles) | Runs Cross-Domain Remediation Review by default (`!NCR` to disable, `!CRC<N>` to cap cycles) |
 | **`gitpublish-prd-and-tickets`** | GitHub Issues sync | Publishes parent epic and dependency-linked issues |
 | **`implement`** | Single-session execution | Pre-flight review gate, TDD per deliverable, atomic commits |
 | **`implement-with-subagents`** | Sequential subagent orchestrator | Fresh subagent per ticket or plan step |
+| **`conduct-code-validation`** | Code diff audit loop | Audits implemented diffs and tests against the approved spec |
 
 ---
 
@@ -112,4 +115,4 @@ Do NOT weaken or remove any of these invariants while adapting:
 
 MIT
 
-If this caught your agent faking a pass, feel free to star the repo.
+a star on GitHub would be nice if you find it useful
